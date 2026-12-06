@@ -23,6 +23,7 @@ final-project/data/
 *.pth
 *.onnx
 *.h5
+artifacts/
 artifacts/*.pt
 artifacts/*.pth
 final-project/artifacts/*.pt
