@@ -7,7 +7,7 @@
 | Milestone | Status | Notes |
 |-----------|--------|-------|
 | Dataset Preparation | ✅ Completed | MaleVis 300x300 acquired, SHA-256 deduplicated, and stratified into train/val/test splits (`artifacts/metadata.csv`) |
-| Feature Engineering Pipeline | 🔄 In Progress | Implemented dual-branch extraction: Spatial RGB resizing (`224x224`) & Multi-Scale Markov transition matrices (`256x256x3`) |
+| Feature Engineering Pipeline | ✅ Completed | Implemented dual-branch extraction: Spatial RGB resizing (`224x224`) & Multi-Scale Markov transition matrices (`256x256x3`) |
 | Initial Training (Baseline CNN) | ⏳ Pending | Training 4-block Custom CNN baseline on Spatial and Markov branches |
 | Model Fine-tuning (ResNet-18) | ⏳ Pending | Transfer learning (`layer3`, `layer4`, `fc`) + obfuscation stress-test scheduled next |
 | Streamlit Triage & Grad-CAM App | ⏳ Not Started | Dual-mode Grad-CAM byte-offset/PE-ELF attribution interface queued after evaluation |
