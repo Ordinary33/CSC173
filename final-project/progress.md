@@ -7,14 +7,14 @@
 | Milestone | Status | Notes |
 |-----------|--------|-------|
 | Dataset Preparation | ✅ Completed | MaleVis 300x300 acquired, SHA-256 deduplicated, and stratified into train/val/test splits (`artifacts/metadata.csv`) |
-| Feature Engineering Pipeline | ✅ Completed | Implemented dual-branch extraction: Spatial RGB resizing (`224x224`) & Multi-Scale Markov transition matrices (`256x256x3`) |
-| Initial Training (Baseline CNN) | 🔄 In Progress | Training 4-block Custom CNN baseline on Spatial and Markov branches |
+| Feature Engineering Pipeline | 🔄 In Progress | Implemented dual-branch extraction: Spatial RGB resizing (`224x224`) & Multi-Scale Markov transition matrices (`256x256x3`) |
+| Initial Training (Baseline CNN) | ⏳ Pending | Training 4-block Custom CNN baseline on Spatial and Markov branches |
 | Model Fine-tuning (ResNet-18) | ⏳ Pending | Transfer learning (`layer3`, `layer4`, `fc`) + obfuscation stress-test scheduled next |
 | Streamlit Triage & Grad-CAM App | ⏳ Not Started | Dual-mode Grad-CAM byte-offset/PE-ELF attribution interface queued after evaluation |
 
 ## 1. Dataset Progress
-- **Total images:** 14,226 raw PNGs across MaleVis 300x300 (`[X]` unique images retained after SHA-256 pixel deduplication)
-- **Train/Val/Test split:** Official balanced `train` split retained (`~9,100` images; 350 per class) + stratified 50/50 split of `val` into Validation (`~2,563`) and held-out Test (`~2,563`)
+- **Total images:** 13,746 raw PNGs across MaleVis 300x300 (`[X]` unique images retained after SHA-256 pixel deduplication)
+- **Train/Val/Test split:** Official balanced `train` split retained (`8,814` images; 350 per class) + stratified 50/50 split of `val` into Validation (`2,466`) and held-out Test (`~2,466`)
 - **Classes implemented:** 26 classes total — 25 malware families (`Adposhel`, `Agent`, `Allaple`, `Amonetize`, `Androm`, `Autorun`, `BrowseFox`, `Dinwod`, `Elex`, `Expiro`, `Fasong`, `HackKMS`, `Hlux`, `Injector`, `InstallCore`, `MultiPlug`, `Neoreklami`, `Neshta`, `Regrun`, `Sality`, `Snarasite`, `Stantinko`, `VBA`, `VBKrypt`, `Vilsel`) plus 1 legitimate/benign class (`Other`)
 - **Preprocessing applied:**
   - *Branch A (Spatial Byte-Plot):* Resize(`224x224`), ImageNet channel normalization, domain-valid augmentations (random `NOP`/`0x90` patch masking and simulated trailing overlay padding; no geometric flips/rotations).
