@@ -1,0 +1,36 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.Python
+
+# Jupyter / Colab Checkpoints
+.ipynb_checkpoints/
+
+# Datasets & Archives (Keep large data out of Git)
+data/
+final-project/data/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Model Checkpoints & Heavy Artifacts
+*.pt
+*.pth
+*.onnx
+*.h5
+artifacts/*.pt
+artifacts/*.pth
+final-project/artifacts/*.pt
+final-project/artifacts/*.pth
+
+# OS & Editor Metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.streamlit/secrets.toml
