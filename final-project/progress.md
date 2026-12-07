@@ -1,5 +1,5 @@
 # CSC173 Deep Computer Vision Project Progress Report
-**Student:** [Your Name], [ID]  
+**Student:** Husnie R. Baddie, 2023-0348  
 **Date:** December 7, 2026  
 **Repository:** [https://github.com/Ordinary33/CSC173](https://github.com/Ordinary33/CSC173)  
 
