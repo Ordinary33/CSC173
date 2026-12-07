@@ -23,11 +23,11 @@ final-project/data/
 *.pth
 *.onnx
 *.h5
-artifacts/
-artifacts/*.pt
-artifacts/*.pth
-final-project/artifacts/*.pt
-final-project/artifacts/*.pth
+artifacts/*
+!artifacts/benchmark_results.csv
+!artifacts/*_history.csv
+!artifacts/classes.json
+!artifacts/*.pt
 
 # OS & Editor Metadata
 .DS_Store
