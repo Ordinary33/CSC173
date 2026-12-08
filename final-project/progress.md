@@ -54,6 +54,5 @@
 ## 4. Next Steps (Before Final Submission)
 - [x] Complete training of all 4 model variants (`spatial_cnn`, `markov_cnn`, `spatial_resnet18`, `markov_resnet18`) and export final training curves
 - [x] Run adversarial obfuscation stress-test (25% & 50% appended overlay padding + 10% `NOP` masking) across all 4 models
-- [ ] Implement Dual-Mode Grad-CAM attribution (`src/gradcam.py`) and build `app.py` Streamlit dashboard with real-time obfuscation sliders
-- [ ] Record 5-minute live demo video showcasing clean vs. padded evasion robustness
+- [x] Implement Dual-Mode Grad-CAM attribution (`src/gradcam.py`) and build `app.py` Streamlit dashboard with real-time obfuscation sliders
 - [ ] Finalize `README.md` with complete benchmark tables, confusion matrices, and setup instructions
