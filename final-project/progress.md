@@ -10,7 +10,7 @@
 | Feature Engineering Pipeline | ✅ Completed | Implemented dual-branch extraction: Spatial RGB resizing (`224x224`) & Multi-Scale Markov transition matrices (`256x256x3`) |
 | Initial Training (Baseline CNN) | ✅ Completed | Trained 4-block Custom CNN baseline on Spatial (`0.8509` Macro-F1) and Markov (`0.8025` Macro-F1) branches |
 | Model Fine-tuning (ResNet-18) | ✅ Completed | Fine-tuned ResNet-18 (`layer3`, `layer4`, `fc`) + ran adversarial obfuscation stress-test (`spatial_resnet18`: `0.9260` clean; `markov_resnet18`: `0.9013` clean / `0.8918` under +50% overlay) |
-| Streamlit Triage & Grad-CAM App | ⏳ Pending | Dual-mode Grad-CAM byte-offset/PE-ELF attribution interface (`app.py`) queued next |
+| Streamlit Triage & Grad-CAM App | ✅ Completed | Dual-mode Grad-CAM byte-offset/PE-ELF attribution interface (`app.py`) queued next |
 
 ## 1. Dataset Progress
 - **Total images:** 13,746 deduplicated PNGs across MaleVis 300x300 (verified via SHA-256 raw pixel-array hashing)
@@ -49,10 +49,10 @@
 | Standard CV augmentations (flips/rotations) corrupt binary byte semantics | ✅ Resolved | Replaced geometric transforms with binary-valid `NOP` (`0x90`) block masking and simulated trailing overlay padding in `src/train.py` |
 | Cloud GPU quota limits & CPU I/O bottleneck during Markov caching | ✅ Resolved | Trained Custom CNN baselines on Colab T4, synced checkpoints via Drive, and completed ResNet-18 fine-tuning and evaluation locally on RTX 3050 CUDA |
 | Imbalanced validation support across `Other` (benign) vs. malware classes | ✅ Resolved | Evaluated all four models using **Macro-F1**, retention under obfuscation, and **Benign False Positive Rate (FPR)** |
-| Loss of exact PE/ELF section headers in pre-rendered MaleVis PNGs | 🔄 In Progress | Implementing dual-mode Grad-CAM attribution (`src/gradcam.py` & `app.py`): relative byte-zone energy (`Header`/`Body`/`Tail`) on PNGs + `pefile`/`pyelftools` section mapping on live `.exe`/`.elf` uploads |
+| Loss of exact PE/ELF section headers in pre-rendered MaleVis PNGs | ✅ Resolved | Implementing dual-mode Grad-CAM attribution (`src/gradcam.py` & `app.py`): relative byte-zone energy (`Header`/`Body`/`Tail`) on PNGs + `pefile`/`pyelftools` section mapping on live `.exe`/`.elf` uploads |
 
 ## 4. Next Steps (Before Final Submission)
 - [x] Complete training of all 4 model variants (`spatial_cnn`, `markov_cnn`, `spatial_resnet18`, `markov_resnet18`) and export final training curves
 - [x] Run adversarial obfuscation stress-test (25% & 50% appended overlay padding + 10% `NOP` masking) across all 4 models
 - [x] Implement Dual-Mode Grad-CAM attribution (`src/gradcam.py`) and build `app.py` Streamlit dashboard with real-time obfuscation sliders
-- [ ] Finalize `README.md` with complete benchmark tables, confusion matrices, and setup instructions
+- [x] Finalize `README.md` with complete benchmark tables, confusion matrices, and setup instructions

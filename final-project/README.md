@@ -88,10 +88,6 @@ Evaluated on the held-out Test split (`2,466` samples) across four conditions: *
 |:----------------------------------:|:---------------------------------:|
 | ![Spatial CM](images/cm_spatial_resnet18.png) | ![Markov CM](images/cm_markov_resnet18.png) |
 
-### Demo
-Interactive Streamlit Triage & Dual-Mode Grad-CAM Dashboard (`app.py`):  
-[Video: [CSC173_YourLastName_Final.mp4](demo/CSC173_YourLastName_Final.mp4)]
-
 ## Discussion
 - **Strengths (The Accuracy–Robustness Crossover):** `spatial_resnet18` excels on clean binaries (**0.9260** Macro-F1, **0.3484** Benign FPR, **1.03 ms** latency) because pretrained ImageNet filters capture macroscopic PE section textures. Under **+50% overlay padding**, however, `spatial_resnet18` drops by 15.3 points (`0.7730`) as the executable is compressed upward and trailing noise floods the bottom third of the canvas. In contrast, `markov_resnet18` retains **98.9%** of its Macro-F1 (**0.8918**) because random overlay bytes smear thinly across all $256 \times 256 = 65,536$ cells without shifting true instruction-transition coordinates.
 - **Architectural Depth Matters for Markov Tensors:** While `markov_cnn` collapses under +50% overlay (`0.5276`, `65.7%` retention), `markov_resnet18` (`0.8918`) demonstrates that deep residual blocks are required to separate invariant transition peaks from low-amplitude background noise.
