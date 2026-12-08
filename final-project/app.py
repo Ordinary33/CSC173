@@ -34,7 +34,7 @@ from preprocessing import (
 )
 
 st.set_page_config(
-    page_title="CSC173 | Dual-Branch Malware Triage & Grad-CAM",
+    page_title="CSC173 | Malware Triage",
     page_icon="🛡️",
     layout="wide",
 )
@@ -58,175 +58,168 @@ def predict_with_cam(model, arch: str, feat_rgb: np.ndarray):
     t0 = time.perf_counter()
     inp = normalize_tensor(feat_rgb, DEVICE)
     gcam = GradCAM(model, get_target_layer(model, arch))
-    cam, pred_idx, probs = gcam.generate(inp)
-    gcam.remove_hooks()
+    try:
+        cam, pred_idx, probs = gcam.generate(inp)
+    finally:
+        gcam.remove_hooks()
     latency_ms = (time.perf_counter() - t0) * 1000.0
     return cam, pred_idx, probs, latency_ms
 
 
-st.title("🛡️ Dual-Branch Malware Classification & Adversarial Obfuscation Triage")
-st.caption(
-    "Comparing Spatial Byte-Plots vs. Multi-Scale Markov Transition Matrices "
-    "(1-step, 2-step, 4-step) under Simulated Binary Evasion"
-)
+def prediction_status(prediction: str, ground_truth: str | None) -> str:
+    if ground_truth is not None:
+        return "✅ Match" if prediction == ground_truth else "⚠️ Evaded"
+    return "Benign (Other)" if prediction.lower() == "other" else "Malware"
 
+
+def render_images(input_rgb: np.ndarray, cam: np.ndarray, image_mode: str):
+    if image_mode == "Side-by-Side":
+        input_col, cam_col = st.columns(2)
+        input_col.image(input_rgb, caption="Input", use_container_width=True)
+        cam_col.image(overlay_heatmap(input_rgb, cam), caption="Grad-CAM", use_container_width=True)
+    else:
+        st.image(overlay_heatmap(input_rgb, cam), caption="Grad-CAM", use_container_width=True)
+
+
+def render_prediction(model_data, model_key: str, arch: str, input_rgb: np.ndarray,
+                      branch_name: str, ground_truth: str | None, image_mode: str,
+                      attribution, raw_bytes=None, sections=None):
+    with st.container(border=True):
+        st.markdown(f"**{branch_name}** · `{model_key}`")
+        if model_data is None:
+            st.warning(f"Checkpoint `{model_key}_best.pt` not found.")
+            return
+
+        model, checkpoint = model_data
+        cam, pred_idx, probs, latency_ms = predict_with_cam(model, arch, input_rgb)
+        prediction = checkpoint["classes"][pred_idx]
+        confidence = float(probs[pred_idx])
+
+        result_cols = st.columns([2, 1, 1.5])
+        result_cols[0].markdown(f"**{prediction}** · {prediction_status(prediction, ground_truth)}")
+        result_cols[1].metric("Confidence", f"{confidence * 100:.1f}%")
+        result_cols[2].metric("Latency", f"{latency_ms:.1f} ms")
+
+        render_images(input_rgb, cam, image_mode)
+        if attribution == "sections":
+            section_df = pd.DataFrame(compute_section_attribution(cam, sections or [], len(raw_bytes)))
+            st.dataframe(section_df, use_container_width=True, hide_index=True)
+        elif attribution == "zones":
+            zone_energy = compute_spatial_zone_energy(cam)
+            st.bar_chart(pd.Series(zone_energy, name="Energy (%)"), height=160, use_container_width=True)
+        else:
+            transitions = pd.DataFrame(extract_top_markov_transitions(cam, input_rgb, top_k=5))
+            st.dataframe(transitions, use_container_width=True, hide_index=True)
+
+
+st.title("Malware Triage")
 models_dict = get_models()
 if not models_dict:
-    st.error("No trained model checkpoints found in `artifacts/*_best.pt`. Run `src/train.py` first.")
+    st.error("No trained model checkpoints found. Run `src/train.py` first.")
     st.stop()
 
-# --- Sidebar Controls ---
-with st.sidebar:
-    st.header("1. Sample Input")
-    input_mode = st.radio(
-        "Input Source",
-        ["Upload File (PNG / EXE / DLL / ELF)", "Pick from Local Test Set"],
-    )
+# --- Sidebar ---
+meta_path = ARTIFACTS_DIR / "metadata.csv"
+test_df = pd.DataFrame()
+if meta_path.exists():
+    meta_df = pd.read_csv(meta_path)
+    test_df = meta_df[meta_df["split"] == "test"].reset_index(drop=True)
 
+with st.sidebar:
+    st.subheader("Sample")
+    input_mode = st.radio("Input Source", ["Test Set", "Upload File"], horizontal=True)
     uploaded_file = None
     selected_test_row = None
 
-    if input_mode == "Upload File (PNG / EXE / DLL / ELF)":
-        uploaded_file = st.file_uploader(
-            "Upload MaleVis PNG or raw binary",
-            type=["png", "jpg", "jpeg", "exe", "dll", "elf", "bin"],
-        )
+    if input_mode == "Upload File":
+        uploaded_file = st.file_uploader("Sample file", type=["png", "jpg", "jpeg", "exe", "dll", "elf", "bin"])
+    elif not test_df.empty:
+        classes_in_test = sorted(test_df["class_name"].unique())
+        chosen_class = st.selectbox("Class", classes_in_test)
+        subset = test_df[test_df["class_name"] == chosen_class].reset_index(drop=True)
+        sample_idx = st.slider("Sample", 0, max(0, len(subset) - 1), 0)
+        selected_test_row = subset.iloc[sample_idx]
     else:
-        meta_path = ARTIFACTS_DIR / "metadata.csv"
-        if meta_path.exists():
-            df_meta = pd.read_csv(meta_path)
-            test_df = df_meta[df_meta["split"] == "test"].reset_index(drop=True)
-            chosen_class = st.selectbox("Malware Family / Benign", sorted(test_df["class_name"].unique()))
-            subset = test_df[test_df["class_name"] == chosen_class].reset_index(drop=True)
-            sample_idx = st.slider("Sample Index", 0, max(0, len(subset) - 1), 0)
-            selected_test_row = subset.iloc[sample_idx]
-        else:
-            st.warning("`artifacts/metadata.csv` not found. Use file upload above.")
+        st.caption("Test set unavailable")
 
-    st.divider()
-    st.header("2. Adversarial Obfuscation")
-    pad_pct = st.slider(
-        "Appended Overlay Padding (%)",
-        min_value=0,
-        max_value=50,
-        value=0,
-        step=5,
-        help="Appends high-entropy dead bytes to the end of the binary (+50% triggers Spatial ResNet-18 evasion).",
-    )
-    nop_mask = st.checkbox(
-        "Apply 10% x86 NOP Masking (0x90)",
-        value=False,
-        help="Replaces ~10% of byte blocks with 0x90 NOP instructions.",
-    )
-    seed = st.number_input("Obfuscation Random Seed", min_value=0, max_value=99999, value=42)
+    st.subheader("Obfuscation")
+    pad_pct = st.slider("Overlay Padding (%)", 0, 50, 0, 5)
+    nop_mask = st.toggle("10% NOP Masking", value=False)
+    with st.expander("Advanced"):
+        seed = st.number_input("Random Seed", min_value=0, max_value=99999, value=42)
 
-    st.divider()
-    st.header("3. Architecture Family")
-    arch_choice = st.selectbox("Backbone", ["resnet18", "cnn"], index=0)
+    st.subheader("Backbone")
+    arch_choice = st.selectbox("Architecture", ["resnet18", "cnn"], index=0, label_visibility="collapsed")
 
-# --- Load & Preprocess Input ---
+# --- Input preparation ---
 raw_bytes = None
 sections = []
 ground_truth = None
 sample_label = "Uploaded Sample"
+base_rgb = None
 
 if uploaded_file is not None:
     file_bytes = uploaded_file.read()
     sample_label = uploaded_file.name
     if uploaded_file.name.lower().endswith((".png", ".jpg", ".jpeg")):
         import io
-        with Image.open(io.BytesIO(file_bytes)) as im:
-            base_rgb = np.asarray(im.convert("RGB"), dtype=np.uint8)
+        with Image.open(io.BytesIO(file_bytes)) as image:
+            base_rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
     else:
         raw_bytes = file_bytes
         base_rgb, _ = binary_to_rgb_byteplot(raw_bytes)
         sections = parse_binary_sections(raw_bytes)
 elif selected_test_row is not None:
     img_path = Path(selected_test_row["image_path"])
+    if not img_path.is_absolute():
+        img_path = ROOT_DIR / img_path
     if not img_path.exists():
-        st.error(f"Image file not found on disk: `{img_path}`")
+        st.error(f"Sample file not found: `{img_path.name}`")
         st.stop()
-    with Image.open(img_path) as im:
-        base_rgb = np.asarray(im.convert("RGB"), dtype=np.uint8)
+    with Image.open(img_path) as image:
+        base_rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
     ground_truth = selected_test_row["class_name"]
-    sample_label = f"{ground_truth} ({img_path.name})"
+    sample_label = img_path.name
 else:
-    st.info("Upload a MaleVis PNG / raw binary (`.exe`, `.elf`) or select a test sample from the sidebar.")
+    st.info("Choose a test sample or upload a file.")
     st.stop()
 
-# Apply live evasion stress-test
 obf_rgb = apply_obfuscation(base_rgb, pad_pct=pad_pct, nop_mask=nop_mask, seed=int(seed))
 spatial_rgb = to_spatial_image(obf_rgb, size=224)
 markov_rgb = to_markov_image(obf_rgb)
-
-# Top binary telemetry strip
 byte_stream = np.ascontiguousarray(obf_rgb, dtype=np.uint8).ravel()
 overall_entropy = compute_shannon_entropy(byte_stream)
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Active Sample", sample_label if len(sample_label) < 28 else sample_label[:25] + "...")
-m2.metric("Ground Truth", ground_truth if ground_truth else "Unknown (Live Upload)")
-m3.metric("Effective Byte Size", f"{byte_stream.size:,} B")
-m4.metric("Shannon Entropy", f"{overall_entropy:.3f} / 8.000")
+image_mode = st.radio("View", ["Side-by-Side", "Grad-CAM Only"], horizontal=True, label_visibility="collapsed")
+with st.container(border=True):
+    summary = st.columns([2.6, 1, 1, 1.5])
+    summary[0].markdown(f"**Target / Truth**  \n{sample_label} · {ground_truth or 'Unknown'}")
+    summary[1].markdown(f"**File Size**  \n{byte_stream.size:,} B")
+    summary[2].markdown(f"**Entropy**  \n{overall_entropy:.3f} / 8")
+    obfuscation = " + ".join(part for part in ([f"+{pad_pct}% Overlay"] if pad_pct else []) + (["NOP"] if nop_mask else [])) or "Clean"
+    summary[3].markdown(f"**Obfuscation**  \n{obfuscation}")
 
-st.divider()
-
-# --- Side-by-Side Branch Inference & Grad-CAM ---
 spatial_key = f"spatial_{arch_choice}"
 markov_key = f"markov_{arch_choice}"
+branch_a, branch_b = st.columns(2)
 
-col_sp, col_mk = st.columns(2)
+with branch_a:
+    render_prediction(
+        models_dict.get(spatial_key), spatial_key, arch_choice, spatial_rgb,
+        "Branch A · Spatial Byte-Plot", ground_truth, image_mode,
+        "sections" if raw_bytes is not None and sections and pad_pct == 0 and not nop_mask else "zones",
+        raw_bytes, sections,
+    )
 
-# Branch A: Spatial Byte-Plot
-with col_sp:
-    st.subheader(f"Branch A: Spatial Byte-Plot (`{spatial_key}`)")
-    if spatial_key in models_dict:
-        sp_model, sp_ckpt = models_dict[spatial_key]
-        classes = sp_ckpt["classes"]
-        sp_cam, sp_idx, sp_probs, sp_ms = predict_with_cam(sp_model, arch_choice, spatial_rgb)
-        sp_pred = classes[sp_idx]
-        sp_conf = float(sp_probs[sp_idx]) * 100.0
+with branch_b:
+    render_prediction(
+        models_dict.get(markov_key), markov_key, arch_choice, markov_rgb,
+        "Branch B · Multi-Scale Markov", ground_truth, image_mode, "transitions",
+    )
 
-        c1, c2 = st.columns(2)
-        c1.metric("Predicted Class", sp_pred)
-        c2.metric("Confidence / Latency", f"{sp_conf:.1f}% | {sp_ms:.1f} ms")
-
-        v1, v2 = st.columns(2)
-        v1.image(spatial_rgb, caption="Spatial Input (224×224)", use_container_width=True)
-        v2.image(overlay_heatmap(spatial_rgb, sp_cam), caption="Spatial Grad-CAM Attribution", use_container_width=True)
-
-        # Dual-Mode Attribution
-        if raw_bytes is not None and sections and pad_pct == 0 and not nop_mask:
-            st.markdown("**Mode 2: PE/ELF Section Grad-CAM Attribution**")
-            sec_df = pd.DataFrame(compute_section_attribution(sp_cam, sections, len(raw_bytes)))
-            st.dataframe(sec_df, use_container_width=True, hide_index=True)
-        else:
-            st.markdown("**Mode 1: Relative Byte-Zone Energy Attribution**")
-            zone_energy = compute_spatial_zone_energy(sp_cam)
-            st.bar_chart(pd.Series(zone_energy, name="CAM Energy (%)"), height=180)
+with st.expander("📊 Model Benchmark Reference"):
+    benchmark_path = ARTIFACTS_DIR / "benchmark_results.csv"
+    if benchmark_path.exists():
+        st.dataframe(pd.read_csv(benchmark_path), use_container_width=True, hide_index=True)
     else:
-        st.warning(f"Checkpoint `{spatial_key}_best.pt` not found.")
-
-# Branch B: Multi-Scale Markov Matrix
-with col_mk:
-    st.subheader(f"Branch B: Multi-Scale Markov (`{markov_key}`)")
-    if markov_key in models_dict:
-        mk_model, mk_ckpt = models_dict[markov_key]
-        classes = mk_ckpt["classes"]
-        mk_cam, mk_idx, mk_probs, mk_ms = predict_with_cam(mk_model, arch_choice, markov_rgb)
-        mk_pred = classes[mk_idx]
-        mk_conf = float(mk_probs[mk_idx]) * 100.0
-
-        c1, c2 = st.columns(2)
-        c1.metric("Predicted Class", mk_pred)
-        c2.metric("Confidence / Latency", f"{mk_conf:.1f}% | {mk_ms:.1f} ms")
-
-        v1, v2 = st.columns(2)
-        v1.image(markov_rgb, caption="Markov Tensor (R:1, G:2, B:4 lag)", use_container_width=True)
-        v2.image(overlay_heatmap(markov_rgb, mk_cam), caption="Markov Grad-CAM Attribution", use_container_width=True)
-
-        st.markdown("**Top Activated Byte-Transition Coordinates (`0x00–0xFF`)**")
-        trans_df = pd.DataFrame(extract_top_markov_transitions(mk_cam, markov_rgb, top_k=5))
-        st.dataframe(trans_df, use_container_width=True, hide_index=True)
-    else:
-        st.warning(f"Checkpoint `{markov_key}_best.pt` not found.")
+        st.caption("No benchmark reference available.")
