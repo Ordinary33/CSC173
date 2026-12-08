@@ -23,7 +23,8 @@ def get_target_layer(model: nn.Module, arch: str) -> nn.Module:
     """Selects the final convolutional feature layer for Grad-CAM."""
     arch = arch.lower()
     if arch == "cnn":
-        return model.features[-1]
+        # Hook the final Conv2d layer (before BatchNorm2d and inplace ReLU)
+        return model.features[-3]
     if arch == "resnet18":
         return model.layer4[-1]
     raise ValueError(f"Unsupported architecture for Grad-CAM: {arch}")
@@ -205,5 +206,8 @@ def load_checkpoint_model(
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = create_model(ckpt["arch"], num_classes=ckpt["num_classes"], pretrained=False)
     model.load_state_dict(ckpt["model_state_dict"])
+    for module in model.modules():
+        if isinstance(module, nn.ReLU):
+            module.inplace = False
     model.to(device).eval()
     return model, ckpt
