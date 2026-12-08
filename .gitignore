@@ -35,3 +35,4 @@ Thumbs.db
 .vscode/
 .idea/
 .streamlit/secrets.toml
+final-project/artifacts/metadata.csv
