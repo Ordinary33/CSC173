@@ -56,3 +56,4 @@
 - [x] Run adversarial obfuscation stress-test (25% & 50% appended overlay padding + 10% `NOP` masking) across all 4 models
 - [x] Implement Dual-Mode Grad-CAM attribution (`src/gradcam.py`) and build `app.py` Streamlit dashboard with real-time obfuscation sliders
 - [x] Finalize `README.md` with complete benchmark tables, confusion matrices, and setup instructions
+- [ ] Record 5-min demo video
