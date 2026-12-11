@@ -36,3 +36,8 @@ Thumbs.db
 .idea/
 .streamlit/secrets.toml
 final-project/artifacts/metadata.csv
+
+final-project/src/
+final-project/app.py
+final-project/artifacts/
+final-project/requirements.txt
