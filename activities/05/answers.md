@@ -1,5 +1,5 @@
-﻿# Ask, Verify, Teach: Deep RL
-Pair number: ·  Partner 1: Joshua Ray Haganasm 2023-0044, ChatGPT ·  Partner 2: Husnie R. Baddie, 2023-0348, Gemini 
+# Ask, Verify, Teach: Deep RL
+Pair number: ·  Partner 1: Joshua Ray Haganas 2023-0058, ChatGPT ·  Partner 2: Husnie R. Baddie, 2023-0348, Gemini 
 
 ## Warm-up (each partner, before comparing)
 Partner 1:
