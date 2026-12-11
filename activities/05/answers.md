@@ -3,27 +3,31 @@ Pair number: ·  Partner 1: Joshua Ray Haganasm 2023-0044, ChatGPT ·  Partner 2
 
 ## Warm-up (each partner, before comparing)
 Partner 1:
+
 W1. It gets a reward
+
 W2. γ ≈ 0.56
+
 W3. Next a cliff, there will be a higher chance that I would slip through a longer path.
 
 Partner 2: 
+
 W1 The agent gets a reward or a penalty after it takes an action in the simulated environment. 
+
 W2 0.8 
+
 W3 Walk next to a cliff, since taking alonger path would risk slipping.
 
 ## Station A (Partner 1)
 
-Explore: A1 … A2 … A3 …
-Verify: (each checkable AI answer, ✅/❌ and why)
-Summary (3 bullets):
-Quiz question for Partner 2 (answer at the bottom of this file):
 
 ### Explore
 
 --- 
 A1. It reached the trophy first at episode 8. It reached the trophy in 10 of the last 10 at episode 32. It took 16 steps.
+
 A2. S₀, A₀, R₁, S₁, A₁, R₂, S₂, A₂, R₃, S₃, A₃, R₄, S₄, A₄, R₅, S₅
+
 A3. It switches from Feast later to Snack now at γ of 0.83.
 at γ = 0.8
 G(snack) = 2 × γ⁰ = 2.00
@@ -66,10 +70,15 @@ Result: ✅ Consistent (after checking Slide 5).
 **Question:** In reinforcement learning, what is the purpose of the discount factor (γ), and how does changing γ from 0.8 to 0.9 affect the agent's decision between Snack now and Feast later in Slide 8?
 
 ## Station B (Partner 2)
-Explore: 
-B1 When setting to Deterministic right = 100. While for Stochastic: right = 145 up = 55. B2 When π is set to 0.5, the arrow points upwards and right, while setting it to 1.0 points both arrows to the right. B3 The value next to the trophy is '-1'. The value of the cell where the agent starts is -7. A value of -8 steps is the initial state.
 
-Verify: 
+### Explore: 
+B1 When setting to Deterministic right = 100. While for Stochastic: right = 145 up = 55. 
+
+B2 When π is set to 0.5, the arrow points upwards and right, while setting it to 1.0 points both arrows to the right. 
+
+B3 The value next to the trophy is '-1'. The value of the cell where the agent starts is -7. A value of -8 steps is the initial state.
+
+### Verify: 
 
 **1. How many will be right?**
 
@@ -83,19 +92,21 @@ Gemini answered that the agent is model-free. Upon checking the definitions, I c
 
 Result: ✅ Verified.
 
-Summary (3 bullets):
+### Summary (3 bullets):
 * **$V^\pi(s)$ vs. $Q^\pi(s, a)$:** $V^\pi(s)$ gives the expected return of being in state $s$ averaged over policy $\pi$, whereas $Q^\pi(s, a)$ gives the expected return of taking a specific action $a$ in state $s$ before following policy $\pi$.
 * **Model-Free vs. Model-Based Decision Making:** An agent with $Q(s, a)$ or a direct policy $\pi(a \mid s)$ acts model-free because it can pick or sample actions directly, whereas an agent with only $V(s)$ requires a model of the environment's transition probabilities $P(s', r \mid s, a)$ to figure out which action leads to higher-value next states.
 * **Stochastic Policy Sampling:** A stochastic policy $\pi(a \mid s)$ defines probabilities over actions rather than a fixed choice, meaning $N$ samples (e.g., $N = 100$ with $\pi(\text{Right} \mid s_5) = 0.7$) yield an expected count of $N \cdot \pi(a \mid s) = 70$ while fluctuating slightly due to random sampling.
 
-Quiz question for Partner 2 (answer at the bottom of this file):
+### Quiz question for Partner 2 (answer at the bottom of this file):
 **Question:** What is the difference of model-free RL and model-based RL?
 
 ## Station C (Partner 1)
 
 ### Explore
 C1.  For **s₈** and **Right** 100 times, **87** went as intended, **13** slipped · average reward **8.70**. For **s₃** and try **Right** 100 times,  **91** went as intended, **9** slipped · average reward **-0.91**. It is because it went to a wall more times than it went to a reward. 
+
 C2. Right is 0.90, Up is 0.50, Left is 0.50, and Down is -0.57.
+
 C3. At γ = 0.9, slip 10%,  V(s₁) = 6.96 with right and down, V(s₅) = 8.68 with right and down, V(s₈) = 9.78 with right.  When **s₆ is a cliff** is ticked, V(s₃) = 4.67 with left arrow.
 
 ### Verify
@@ -149,9 +160,16 @@ This distinguishes the immediate reward for entering the goal from the future va
 **Question:** In Grid World, why did the optimal action at s₃ change from Down to Left after s₆ was marked as a cliff? Explain how the -10 cliff penalty affects the agent's decision.
 
 ## Station D (Partner 2)
-Explore: D1 Greedy policy: s₁ → Left · s₂ → Right · s₃ → tie (either) · s₄ → Left.  State s₃ is a tie. D2 Grid world 100×100: 10,000 states × 4 actions = 40,000 Q-values. Screen of 84×84 grey pixels (256 levels): 2567056 = ≈ 10^16,992 possible states. D3 The Value Network outputs a single number , while Policy Network outputs a softmax value for each action. D4 Algorithms PPO, DDPG, and SAC are type actor-critic.
+### Explore: 
+D1 Greedy policy: s₁ → Left · s₂ → Right · s₃ → tie (either) · s₄ → Left.  State s₃ is a tie. 
 
-Verify: 
+D2 Grid world 100×100: 10,000 states × 4 actions = 40,000 Q-values. Screen of 84×84 grey pixels (256 levels): 2567056 = ≈ 10^16,992 possible states. 
+
+D3 The Value Network outputs a single number , while Policy Network outputs a softmax value for each action. 
+
+D4 Algorithms PPO, DDPG, and SAC are type actor-critic.
+
+### Verify: 
 
 **1. Possible states value of 84 x 84 pixels.**
 
@@ -172,12 +190,12 @@ Gemini answered: PPO is the best suited algorithm for zero-sum games. After veri
 
 Result: ✅ Verified.
 
-Summary (3 bullets):
+### Summary (3 bullets):
 * **Algorithm Trade-offs:** Value-based methods (DQN) require discrete actions to evaluate $\arg\max_a Q(s, a)$ and rely on Experience Replay and Target Networks for stability, whereas policy-based methods (REINFORCE) handle continuous/stochastic actions directly but suffer high variance from noisy full-episode returns ($G_t$).
 * **State-Space Explosion:** An $84 \times 84$ grayscale image ($7,056$ pixels across $256$ levels) yields $256^{7,056} \approx \mathbf{10^{16,993}}$ possible states, making tabular $Q$-learning impossible and requiring deep neural network function approximation.
 * **Zero-Sum Game Training:** PPO is best suited for zero-sum games because it learns unpredictable stochastic (mixed) policies to prevent opponent exploitation while its clipped objective stabilizes self-play against evolving opponents.
 
-Quiz question for Partner 1 (answer at the bottom of this file):
+### Quiz question for Partner 1 (answer at the bottom of this file):
 **Question:** How do Deep Reinforcement Learning algorithms handle massive or continuous state spaces (such as raw pixel inputs) where traditional tabular lookup tables become infeasible?
 
 ## Teach-backs
