@@ -12,7 +12,6 @@ env/
 
 # Datasets & Archives (Keep large data out of Git)
 data/
-final-project/data/
 *.zip
 *.tar
 *.tar.gz
@@ -35,9 +34,4 @@ Thumbs.db
 .vscode/
 .idea/
 .streamlit/secrets.toml
-final-project/artifacts/metadata.csv
 
-final-project/src/
-final-project/app.py
-final-project/artifacts/
-final-project/requirements.txt
