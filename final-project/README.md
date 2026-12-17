@@ -87,6 +87,10 @@ Evaluated on the held-out Test split (`2,466` samples) across four conditions: *
 | Spatial ResNet-18 Confusion Matrix | Markov ResNet-18 Confusion Matrix |
 |:----------------------------------:|:---------------------------------:|
 | ![Spatial CM](images/cm_spatial_resnet18.png) | ![Markov CM](images/cm_markov_resnet18.png) |
+## Presentation
+[Presentation Video Link: [link](https://drive.google.com/file/d/11x-Yn5_Suoh47FjzLoIip91Xj82UfPRJ/view?usp=sharing)]
+## Demo
+[Demo Video Link: [link](https://drive.google.com/file/d/1o-TEqZY8k6b_IvWx5nNA5-cTrdlgAR4r/view?usp=sharing)]
 
 ## Discussion
 - **Strengths (The Accuracy–Robustness Crossover):** `spatial_resnet18` excels on clean binaries (**0.9260** Macro-F1, **0.3484** Benign FPR, **1.03 ms** latency) because pretrained ImageNet filters capture macroscopic PE section textures. Under **+50% overlay padding**, however, `spatial_resnet18` drops by 15.3 points (`0.7730`) as the executable is compressed upward and trailing noise floods the bottom third of the canvas. In contrast, `markov_resnet18` retains **98.9%** of its Macro-F1 (**0.8918**) because random overlay bytes smear thinly across all `256 × 256 = 65,536` cells without shifting true instruction-transition coordinates.
