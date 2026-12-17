@@ -13,6 +13,8 @@ Static malware visualization converts raw executable binaries into two-dimension
 - [Related Work](#related-work)
 - [Methodology](#methodology)
 - [Experiments & Results](#experiments--results)
+- [Presentation](#presentation)
+- [Demo](#demo)
 - [Discussion](#discussion)
 - [Ethical Considerations](#ethical-considerations)
 - [Conclusion](#conclusion)
@@ -90,6 +92,7 @@ Evaluated on the held-out Test split (`2,466` samples) across four conditions: *
 ## Presentation
 [Presentation Video Link: [link](https://drive.google.com/file/d/11x-Yn5_Suoh47FjzLoIip91Xj82UfPRJ/view?usp=sharing)]
 ## Demo
+![Demo Screenshot](images/csc173_demo_sc.png)
 [Demo Video Link: [link](https://drive.google.com/file/d/1o-TEqZY8k6b_IvWx5nNA5-cTrdlgAR4r/view?usp=sharing)]
 
 ## Discussion
